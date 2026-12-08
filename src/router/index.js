@@ -1,34 +1,71 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import DashboardView from '@/views/DashboardView.vue'
-import DominiosView from '@/views/DominiosView.vue'
-import ClientesView from '@/views/ClientesView.vue'
-import RenovacionesView from '@/views/RenovacionesView.vue'
+import { createRouter, createWebHistory } from 'vue-router';
+
+import { useAuthStore } from '../stores/authStore';
+
+import LoginView from '../views/LoginView.vue';
+import DashboardView from '../views/DashboardView.vue';
+import ClientesView from '../views/ClientesView.vue';
+import DominiosView from '../views/DominiosView.vue';
+
+const routes = [
+
+    {
+        path: '/login',
+        component: LoginView,
+        meta: {
+            requiresGuest: false
+        }
+    },
+
+    {
+        path: '/',
+        component: () => import('../layouts/AdminLayout.vue'),
+        meta: {
+            requiresAuth: false
+        },
+        children: [
+
+            {
+                path: '',
+                component: DashboardView
+            },
+
+            {
+                path: 'clientes',
+                component: ClientesView
+            },
+
+            {
+                path: 'dominios',
+                component: DominiosView
+            },
+
+        ]
+    }
+
+];
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'dashboard',
-      component: DashboardView,
-    },
-    {
-      path: '/dominios',
-      name: 'dominios',
-      component: DominiosView,
-    },
-    {
-      path: '/clientes',
-      name: 'clientes',
-      component: ClientesView,
-    },
-    {
-      path: '/renovaciones',
-      name: 'renovaciones',
-      component: RenovacionesView,
-    },
-  ],
-})
+    history: createWebHistory(),
+    routes
+});
 
-export default router
+router.beforeEach(async (to) => {
+
+    const authStore = useAuthStore();
+
+    if (!authStore.autenticado) {
+        await authStore.comprobarSesion();
+    }
+
+    if (to.meta.requiresAuth && !authStore.autenticado) {
+        return '/login';
+    }
+
+    if (to.meta.requiresGuest && authStore.autenticado) {
+        return '/';
+    }
+
+});
+
+export default router;
