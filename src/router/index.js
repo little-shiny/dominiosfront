@@ -10,37 +10,24 @@ import DominiosView from '../views/DominiosView.vue';
 const routes = [
 
     {
+        path: '/',
+        redirect: '/login',
+        
+    },
+
+    {
         path: '/login',
+        name: 'Login',
         component: LoginView,
         meta: {
-            requiresGuest: false
+            requiresAuth: false
         }
     },
 
     {
-        path: '/',
-        component: () => import('../layouts/AdminLayout.vue'),
-        meta: {
-            requiresAuth: false
-        },
-        children: [
-
-            {
-                path: '',
-                component: DashboardView
-            },
-
-            {
-                path: 'clientes',
-                component: ClientesView
-            },
-
-            {
-                path: 'dominios',
-                component: DominiosView
-            },
-
-        ]
+        path: '/dashboard',
+        name: 'Dashboard',
+        component: DashboardView
     }
 
 ];
@@ -52,20 +39,21 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
 
-    const authStore = useAuthStore();
+    const auth = useAuthStore()
 
-    if (!authStore.autenticado) {
-        await authStore.comprobarSesion();
+    // Comprobar la sesión si todavía no conocemos su estado
+    if (!auth.autenticado && !auth.usuario) {
+        await auth.comprobarSesion()
     }
 
-    if (to.meta.requiresAuth && !authStore.autenticado) {
-        return '/login';
+    if (to.meta.requiresAuth && !auth.autenticado) {
+        return { name: 'Login' }
     }
 
-    if (to.meta.requiresGuest && authStore.autenticado) {
-        return '/';
+    if (to.meta.requiresGuest && auth.autenticado) {
+        return { name: 'Dashboard' }
     }
 
-});
+})
 
 export default router;

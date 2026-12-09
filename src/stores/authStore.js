@@ -9,6 +9,8 @@ export const useAuthStore = defineStore('auth', () => {
     const autenticado = ref(false);
     const cargando = ref(false);
 
+    
+
     async function login(username, password) {
 
         cargando.value = true;
@@ -75,4 +77,6 @@ export const useAuthStore = defineStore('auth', () => {
         comprobarSesion,
         logout
     };
+
+    
 });

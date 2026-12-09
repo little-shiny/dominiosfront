@@ -1,7 +1,9 @@
 <script setup>
-import AdminLayout from './layouts/AdminLayout.vue'
+import { RouterView } from 'vue-router';
 </script>
 
 <template>
-  <RouterView />
+  <v-app>
+    <RouterView />
+  </v-app>
 </template>
