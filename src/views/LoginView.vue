@@ -25,7 +25,7 @@ async function iniciarSesion() {
             password.value
         );
 
-        await router.push('/');
+        await router.push('/dashboard');
     } catch (e) {
         if (e.response?.status === 401) {
             error.value = 'Usuario o contraseña incorrectos.';

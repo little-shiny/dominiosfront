@@ -1,62 +1,27 @@
-import 'vuetify/styles'
-import '@mdi/font/css/materialdesignicons.css'
-import * as components from 'vuetify/components'
-import * as directives from 'vuetify/directives'
-
 import { createVuetify } from 'vuetify'
+import 'vuetify/styles'
 
-const solunetTheme = {
-  dark: false,
-  colors: {
-    background: '#F4F6F9',
-    surface: '#FFFFFF',
-    primary: '#12365A',
-    secondary: '#64748B',
-    success: '#16A34A',
-    warning: '#EA580C',
-    error: '#DC2626',
-    info: '#2563EB'
-  }
-}
+export default createVuetify({
+    theme: {
+        defaultTheme: 'solunetTheme',
 
-const vuetify = createVuetify({
-  theme: {
-    defaultTheme: 'solunetTheme',
-    themes: {
-      solunetTheme: {
-        ...solunetTheme
-      }
+        themes: {
+            solunetTheme: {
+                dark: false,
+
+                colors: {
+                    primary: '#234d70',
+                    secondary: '#64748b',
+
+                    background: '#f1f4f8',
+                    surface: '#ffffff',
+
+                    success: '#2e7d32',
+                    warning: '#ed9b27',
+                    error: '#d32f2f',
+                    info: '#0288d1'
+                }
+            }
+        }
     }
-  },
-  components,
-
-  directives,
-
-  defaults: {
-    VBtn: {
-      rounded: 'lg',
-      elevation: 0
-    },
-
-    VCard: {
-      rounded: 'lg',
-      elevation: 0
-    },
-
-    VTextField: {
-      variant: 'outlined',
-      density: 'comfortable'
-    },
-
-    VSelect: {
-      variant: 'outlined',
-      density: 'comfortable'
-    }
-  },
-
-  icons: {
-    defaultSet: 'mdi'
-  }
 })
-
-export default vuetify

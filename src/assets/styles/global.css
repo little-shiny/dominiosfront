@@ -1,0 +1,50 @@
+@import './variables.css';
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Roboto', sans-serif;
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+body {
+    min-height: 100vh;
+}
+
+/* Títulos */
+.page-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--color-primary-dark);
+}
+
+.page-subtitle {
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
+/* Contenedores */
+.content-card {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--color-border);
+}
+
+/* Botones */
+.btn-primary {
+    background: var(--color-primary);
+    color: white;
+    border-radius: var(--radius-md);
+}
+
+/* Texto */
+.text-muted {
+    color: var(--color-text-muted);
+}
