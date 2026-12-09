@@ -1,36 +1,59 @@
-import { createRouter, createWebHistory } from 'vue-router';
 
-import { useAuthStore } from '../stores/authStore';
+import { createRouter, createWebHistory } from 'vue-router'
 
-import LoginView from '../views/LoginView.vue';
-import DashboardView from '../views/DashboardView.vue';
-import ClientesView from '../views/ClientesView.vue';
-import DominiosView from '../views/DominiosView.vue';
-import AppLayout from '@/layouts/AppLayout.vue';
+import { useAuthStore } from '@/stores/authStore'
+
+import AppLayout from '@/layouts/AppLayout.vue'
+
+import LoginView from '@/views/LoginView.vue'
+import DashboardView from '@/views/DashboardView.vue'
+import ClientesView from '@/views/ClientesView.vue'
+import DominiosView from '@/views/DominiosView.vue'
 
 const routes = [
-
     {
-        path: '/',
-        component: AppLayout,
-        redirect: '/login',
-        
+    path: '/login',
+    name: 'Login',
+    component: LoginView,
+    meta: {
+      requiresAuth: false,
+      requiresGuest: true
+    }
+  },
+
+  {
+    path: '/',
+    component: AppLayout,
+    meta: {
+      requiresAuth: true
     },
-
-    {
-        path: '/login',
-        name: 'Login',
-        component: LoginView,
-        meta: {
-            requiresAuth: false
-        }
-    },
-
-    {
-        path: '/dashboard',
+    children: [
+      {
+        path: '',
+        redirect: '/dashboard'
+      },
+      {
+        path: 'dashboard',
         name: 'Dashboard',
         component: DashboardView
-    }
+      },
+      {
+        path: 'clientes',
+        name: 'Clientes',
+        component: ClientesView
+      },
+      {
+        path: 'dominios',
+        name: 'Dominios',
+        component: DominiosView
+      }
+    ]
+  },
+
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/dashboard'
+  }
 
 ];
 
@@ -40,22 +63,20 @@ const router = createRouter({
 });
 
 router.beforeEach(async (to) => {
+  const auth = useAuthStore()
 
-    const auth = useAuthStore()
+  if (!auth.autenticado && !auth.usuario) {
+    await auth.comprobarSesion()
+  }
 
-    // Comprobar la sesión si todavía no conocemos su estado
-    if (!auth.autenticado && !auth.usuario) {
-        await auth.comprobarSesion()
-    }
+  if (to.meta.requiresAuth && !auth.autenticado) {
+    return { name: 'Login' }
+  }
 
-    if (to.meta.requiresAuth && !auth.autenticado) {
-        return { name: 'Login' }
-    }
-
-    if (to.meta.requiresGuest && auth.autenticado) {
-        return { name: 'Dashboard' }
-    }
-
+  if (to.meta.requiresGuest && auth.autenticado) {
+    return { name: 'Dashboard' }
+  }
 })
+
 
 export default router;

@@ -5,6 +5,7 @@ import 'vuetify/styles'
 
 import './assets/styles/global.css'
 import './assets/styles/components.css'
+import '@mdi/font/css/materialdesignicons.css'
 
 import App from './App.vue'
 import vuetify from './plugins/vuetify'

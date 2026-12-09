@@ -1,3 +1,4 @@
+
 <script setup>
 import { Menu, UserCircle } from 'lucide-vue-next'
 
@@ -13,17 +14,14 @@ defineEmits(['toggle-sidebar'])
       aria-label="Mostrar u ocultar menú"
       @click="$emit('toggle-sidebar')"
     >
-      <icon name="menu" size="22" />
+      <Menu :size="22" />
     </button>
 
     <div class="header-right">
-
       <div class="header-user">
-        <icon name="user-circle" size="22" />
-
+        <UserCircle :size="22" />
         <span>Administrador</span>
       </div>
-
     </div>
 
   </header>

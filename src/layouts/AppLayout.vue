@@ -1,8 +1,9 @@
+
 <script setup>
 import { ref } from 'vue'
+
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
-import { components } from 'vuetify/dist/vuetify.js'
 
 const sidebarOpen = ref(true)
 

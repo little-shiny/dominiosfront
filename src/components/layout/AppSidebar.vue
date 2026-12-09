@@ -1,40 +1,50 @@
+
 <script setup>
-import { ref } from 'vue'
-import AppHeader from './AppHeader.vue'
 import {
   LayoutDashboard,
   Users,
   Globe
 } from 'lucide-vue-next'
 
-const sidebarOpen = ref(true)
+defineProps({
+  open: {
+    type: Boolean,
+    default: true
+  }
+})
 
 const menuItems = [
-  { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+  { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Clientes', path: '/clientes', icon: Users },
   { name: 'Dominios', path: '/dominios', icon: Globe }
 ]
-
-function toggleSidebar() {
-  sidebarOpen.value = !sidebarOpen.value
-}
 </script>
 
 <template>
-  <div class="app-layout">
-
-    <AppSidebar :open="sidebarOpen" />
-
-    <div class="app-container">
-
-      <AppHeader @toggle-sidebar="toggleSidebar" />
-
-      <main class="app-content">
-        <router-view />
-        <component :is="item.icon" :size="20" />
-      </main>
-
+  <aside
+    class="sidebar"
+    :class="{ 'sidebar-collapsed': !open }"
+  >
+    <div class="sidebar-logo">
+      <span class="sidebar-brand">
+        {{ open ? 'Dominios Solunet' : 'DS' }}
+      </span>
     </div>
 
-  </div>
+    <nav class="sidebar-menu">
+      <router-link
+        v-for="item in menuItems"
+        :key="item.path"
+        :to="item.path"
+        class="sidebar-link"
+        :title="!open ? item.name : undefined"
+      >
+        <component :is="item.icon" :size="20" />
+
+        <span v-if="open">
+          {{ item.name }}
+        </span>
+      </router-link>
+    </nav>
+  </aside>
 </template>
