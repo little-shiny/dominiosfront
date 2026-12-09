@@ -1,8 +1,10 @@
-import './assets/styles/global.css'
-import './assets/styles/components.css'
-
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+
+import 'vuetify/styles'
+
+import './assets/styles/global.css'
+import './assets/styles/components.css'
 
 import App from './App.vue'
 import vuetify from './plugins/vuetify'
