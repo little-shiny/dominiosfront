@@ -6,11 +6,13 @@ import LoginView from '../views/LoginView.vue';
 import DashboardView from '../views/DashboardView.vue';
 import ClientesView from '../views/ClientesView.vue';
 import DominiosView from '../views/DominiosView.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 
 const routes = [
 
     {
         path: '/',
+        component: AppLayout,
         redirect: '/login',
         
     },
