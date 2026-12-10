@@ -1,14 +1,37 @@
+
 import api from './api';
 
 const authService = {
 
+    // async obtenerCsrf() {
+    //     return await api.get('/auth/csrf');
+    // },
+
     async obtenerCsrf() {
-        await api.get('/auth/csrf');
+        try {
+            console.log('Solicitando CSRF...');
+
+            const response = await api.get('/auth/csrf');
+
+            console.log('Respuesta CSRF:', response.status);
+            console.log('Datos CSRF:', response.data);
+            console.log('Cookies:', document.cookie);
+
+            return response.data;
+
+        } catch (error) {
+            console.error('ERROR CSRF:', error);
+            console.error('URL:', error.config?.url);
+            console.error('Base URL:', error.config?.baseURL);
+            console.error('Estado HTTP:', error.response?.status);
+            console.error('Respuesta:', error.response?.data);
+
+            throw error;
+        }
     },
 
     async login(username, password) {
 
-        // Obtener primero el token CSRF
         await this.obtenerCsrf();
 
         const params = new URLSearchParams();
@@ -22,7 +45,6 @@ const authService = {
             }
         });
 
-        // Spring renueva el token al iniciar sesión
         await this.obtenerCsrf();
 
         return await this.obtenerUsuario();
@@ -35,6 +57,10 @@ const authService = {
 
     async logout() {
 
+        // Obtener un token CSRF válido
+        await this.obtenerCsrf();
+
+        // Spring Security invalida la sesión
         await api.post('/logout');
 
         return true;

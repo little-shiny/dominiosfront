@@ -19,7 +19,7 @@ function toggleSidebar() {
 
     <div class="app-container">
 
-      <AppHeader @toggle-sidebar="toggleSidebar" @logout="cerrarSesion"/>
+      <AppHeader @toggle-sidebar="toggleSidebar"/>
 
       <main class="app-content">
         <router-view />

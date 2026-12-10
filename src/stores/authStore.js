@@ -9,7 +9,7 @@ export const useAuthStore = defineStore('auth', () => {
     const autenticado = ref(false);
     const cargando = ref(false);
 
-    
+
 
     async function login(username, password) {
 
@@ -59,15 +59,26 @@ export const useAuthStore = defineStore('auth', () => {
         }
     }
 
+
     async function logout() {
 
+        cargando.value = true;
+
         try {
+
             await authService.logout();
-        } finally {
+
             usuario.value = null;
             autenticado.value = false;
+
+            return true;
+
+        } finally {
+
+            cargando.value = false;
         }
     }
+
 
     return {
         usuario,
@@ -78,5 +89,5 @@ export const useAuthStore = defineStore('auth', () => {
         logout
     };
 
-    
+
 });

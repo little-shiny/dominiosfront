@@ -3,11 +3,10 @@ import { ref } from 'vue'
 import { Menu, UserCircle, ChevronDown, LogOut } from 'lucide-vue-next'
 import { useRouter } from 'vue-router';
 import api from '@/services/api';
+import { useAuthStore } from '@/stores/authStore';
 
 const router = useRouter()
-
-
-const emit = defineEmits(['toggle-sidebar', 'logout'])
+const authStore = useAuthStore()
 
 const mostrarMenuUsuario = ref(false)
 
@@ -16,23 +15,19 @@ const cerrarMenu = () => {
 }
 
 
-  const cerrarSesion = async () => {
-  try {
-    const respuesta = await api.post('/logout')
+const cerrarSesion = async () => {
+    try {
 
-    console.log('Logout correcto:', respuesta.status)
+        await authStore.logout();
 
-    cerrarMenu()
+        mostrarMenuUsuario.value = false;
 
-    await router.replace('/login')
+        await router.replace('/login');
 
-  } catch (error) {
-    console.error('Error cerrando sesión:', error)
-    console.error('Respuesta del servidor:', error.response?.status)
-    console.error('Detalle:', error.response?.data)
-  }
-
-}
+    } catch (error) {
+        console.error('Error cerrando sesión:', error);
+    }
+};
 </script>
 
 <template>
