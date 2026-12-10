@@ -1,20 +1,23 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import dominioService from '../services/dominioService'
+import dominioService from '@/services/dominioService'
+import DataTable from '@/components/DataTable.vue'
+import StatusChip from '@/components/StatusChip.vue'
 
 const dominios = ref([])
 const cargando = ref(false)
 const error = ref(null)
-const cabeceras = [
+
+const headers = [
   { title: 'Dominio', key: 'nombreDominio' },
   { title: 'Cliente', key: 'clienteNombre' },
   { title: 'Email', key: 'clienteEmail' },
   { title: 'Fecha de expiración', key: 'fechaExpiracion' },
   { title: 'Estado', key: 'estado' },
   { title: 'Renovación', key: 'estadoRenovacion' },
-  { title: 'Registrador', key: 'registrador' }
+  { title: 'Registrador', key: 'registrador' },
+  { title: 'Acciones', key: 'acciones', sortable: false, align: 'end' }
 ]
-
 
 async function cargarDominios() {
   cargando.value = true
@@ -30,14 +33,19 @@ async function cargarDominios() {
   }
 }
 
-onMounted(() => {
-  cargarDominios()
-})
+function verDominio(item) {
+  console.log('Dominio seleccionado:', item.id)
+}
+
+function editarDominio(item) {
+  console.log('Editar dominio:', item.id)
+}
+
+onMounted(cargarDominios)
 </script>
 
 <template>
   <div class="page-container">
-
     <div class="d-flex align-center justify-space-between mb-6">
       <div>
         <h1>Dominios</h1>
@@ -46,66 +54,36 @@ onMounted(() => {
         </p>
       </div>
 
-      <v-btn
-        color="primary"
-        prepend-icon="mdi-refresh"
-        @click="cargarDominios"
-      >
+      <v-btn color="primary" prepend-icon="mdi-refresh" @click="cargarDominios">
         Actualizar
       </v-btn>
     </div>
 
+    <v-alert v-if="error" type="error" class="mb-4">
+      {{ error }}
+    </v-alert>
+
     <v-card>
-      <v-card-title>
-        Listado de dominios
-      </v-card-title>
+      <v-card-title>Listado de dominios</v-card-title>
 
-      <v-alert
-        v-if="error"
-        type="error"
-        class="ma-4"
-      >
-        {{ error }}
-      </v-alert>
-
-      <v-data-table
-        :headers="cabeceras"
-        :items="dominios"
-        :loading="cargando"
-        item-value="id"
-        no-data-text="No hay dominios disponibles"
-      >
-
+      <DataTable :headers="headers" :items="dominios" :loading="cargando" search-placeholder="Buscar dominios..."
+        no-data-text="No hay dominios disponibles">
         <template #item.estado="{ item }">
-          <v-chip
-            size="small"
-            color="success"
-            v-if="item.estado === 'ACTIVO'"
-          >
-            {{ item.estado }}
-          </v-chip>
-
-          <v-chip
-            size="small"
-            color="error"
-            v-else
-          >
-            {{ item.estado }}
-          </v-chip>
+          <StatusChip :status="item.estado" />
         </template>
 
-        <template #item.puedeRenovar="{ item }">
-          <v-chip
-            size="small"
-            :color="item.puedeRenovar ? 'success' : 'secondary'"
-          >
-            {{ item.puedeRenovar ? 'Sí' : 'No' }}
-          </v-chip>
+        <template #item.estadoRenovacion="{ item }">
+          <StatusChip :status="item.estadoRenovacion" />
         </template>
 
-      </v-data-table>
+        <template #item.acciones="{ item }">
+          <div class="d-flex justify-end">
+            <v-btn icon="mdi-eye" variant="text" color="primary" size="small" @click="verDominio(item)" />
+
+            <v-btn icon="mdi-pencil" variant="text" color="primary" size="small" @click="editarDominio(item)" />
+          </div>
+        </template>
+      </DataTable>
     </v-card>
-
   </div>
 </template>
-

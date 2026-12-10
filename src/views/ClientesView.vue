@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import clienteService from '@/services/clienteService'
 import DataTable from '@/components/DataTable.vue'
 
@@ -15,7 +15,7 @@ const headers = [
   { title: 'Renovados', key: 'renovados', align: 'center' },
   { title: 'Rechazados', key: 'rechazados', align: 'center' },
   { title: 'Por facturar', key: 'pendientesFacturacion', align: 'center' },
-  { title: '', key: 'acciones', sortable: false, align: 'end' }
+  { title: 'Acciones', key: 'acciones', sortable: false, align: 'end' }
 ]
 
 async function cargarClientes() {
@@ -41,7 +41,6 @@ onMounted(cargarClientes)
 
 <template>
   <div class="page-container">
-
     <div class="d-flex align-center justify-space-between mb-6">
       <div>
         <h1>Clientes</h1>
@@ -60,17 +59,16 @@ onMounted(cargarClientes)
     </v-alert>
 
     <v-card>
-      <v-card-title>
-        Listado de clientes
-      </v-card-title>
+      <v-card-title>Listado de clientes</v-card-title>
 
-      <DataTable :headers="cabeceras" :items="clientes" :loading="cargando" search-placeholder="Buscar clientes..."
+      <DataTable :headers="headers" :items="clientes" :loading="cargando" search-placeholder="Buscar clientes..."
         no-data-text="No hay clientes disponibles">
         <template #item.acciones="{ item }">
-          <v-btn icon="mdi-eye" variant="text" color="primary" size="small" @click="verCliente(item)" />
+          <div class="d-flex justify-end">
+            <v-btn icon="mdi-eye" variant="text" color="primary" size="small" @click="verCliente(item)" />
+          </div>
         </template>
       </DataTable>
     </v-card>
-
   </div>
 </template>

@@ -13,12 +13,12 @@ const clienteService = {
     },
 
     async crear(cliente){
-        const response = await api.post('/clientes', cliente)
+        const response = await api.post('/api/clientes', cliente)
         return response.data
     },
 
     async actualizar(id, cliente){
-        const response = await api.put('/clientes/${id}', cliente)
+        const response = await api.put(`/api/clientes/${id}`, cliente)
         return response.data
     },
 }
