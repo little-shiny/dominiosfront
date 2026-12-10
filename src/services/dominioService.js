@@ -17,6 +17,16 @@ const dominioService = {
     const response = await api.get('/api/dominios/${id}/renovar')
     return response.data
   },
+
+  async crear(dominio) {
+    const response = await api.post('/dominios', dominio)
+    return response.data
+  },
+
+  async actualizar(id, dominio) {
+    const response = await api.put(`/dominios/${id}`, dominio)
+    return response.data
+  }
 }
 
 export default dominioService
