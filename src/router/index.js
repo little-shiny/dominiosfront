@@ -9,9 +9,10 @@ import LoginView from '@/views/LoginView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 import ClientesView from '@/views/ClientesView.vue'
 import DominiosView from '@/views/DominiosView.vue'
+import ClienteFormView from '@/views/ClienteFormView.vue'
 
 const routes = [
-    {
+  {
     path: '/login',
     name: 'Login',
     component: LoginView,
@@ -40,7 +41,18 @@ const routes = [
       {
         path: 'clientes',
         name: 'Clientes',
-        component: ClientesView
+        component: ClientesView,
+      },
+      {
+        path: 'clientes/nuevo',
+        name: 'ClienteNuevo',
+        component: ClienteFormView
+      },
+      {
+        path: 'clientes/:id/editar',
+        name: 'ClienteEditar',
+        component: ClienteFormView,
+        props: true
       },
       {
         path: 'dominios',
@@ -58,8 +70,8 @@ const routes = [
 ];
 
 const router = createRouter({
-    history: createWebHistory(),
-    routes
+  history: createWebHistory(),
+  routes
 });
 
 router.beforeEach(async (to) => {

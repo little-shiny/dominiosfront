@@ -3,17 +3,17 @@ import api from './api'
 const dominioService = {
 
   //Obtener todos los dominios
-  async obtenerTodos(){
+  async obtenerTodos() {
     const response = await api.get('/api/dominios')
     return response.data
   },
 
-  async obtenerPorId(id){
+  async obtenerPorId(id) {
     const response = await api.get(`/api/dominios/${id}`)
     return response.data
   },
 
-  async renovar(id){
+  async renovar(id) {
     const response = await api.post(`/api/dominios/${id}/renovar`)
     return response.data
   },
@@ -24,7 +24,7 @@ const dominioService = {
   },
 
   async actualizar(id, dominio) {
-    const response = await api.put(`/dominios/${id}`, dominio)
+    const response = await api.put(`/api/dominios/${id}`, dominio)
     return response.data
   }
 }

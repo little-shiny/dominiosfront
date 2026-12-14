@@ -49,9 +49,13 @@ onMounted(cargarClientes)
         </p>
       </div>
 
-      <v-btn color="primary" prepend-icon="mdi-refresh" @click="cargarClientes">
-        Actualizar
-      </v-btn>
+      <div class="d-flex align-center ga-2">
+        <v-btn color="primary" prepend-icon="mdi-plus" :to="{ name: 'ClienteNuevo' }">
+          Nuevo cliente
+        </v-btn>
+
+        <v-btn icon="mdi-refresh" variant="outlined" :loading="cargando" @click="cargarClientes" />
+      </div>
     </div>
 
     <v-alert v-if="error" type="error" class="mb-4">
@@ -66,6 +70,10 @@ onMounted(cargarClientes)
         <template #item.acciones="{ item }">
           <div class="d-flex justify-end">
             <v-btn icon="mdi-eye" variant="text" color="primary" size="small" @click="verCliente(item)" />
+            <v-btn icon="mdi-pencil" variant="text" color="primary" size="small" :to="{
+              name: 'ClienteEditar',
+              params: { id: item.id }
+            }" />
           </div>
         </template>
       </DataTable>
