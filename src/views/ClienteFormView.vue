@@ -226,14 +226,6 @@ function abrirEdicionDominio(dominio) {
 </script>
 
 <template>
-
-  <div style="padding: 30px; background: yellow; color: black;">
-    <h1>ESTOY EN CLIENTE FORM VIEW</h1>
-    <p>Identificador: {{ route.params.id }}</p>
-  </div>
-
-  <!-- Resto de tu contenido -->
-
     <div class="page-container">
         <div class="mb-6">
             <v-btn variant="text" prepend-icon="mdi-arrow-left" class="mb-3" @click="cancelar">
