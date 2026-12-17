@@ -2,6 +2,7 @@
 <script setup>
 import { reactive, ref, watch, computed } from 'vue'
 import StatusChip from '@/components/StatusChip.vue'
+import DominioFormDialog from '@/components/dominios/DominioFormDialog.vue'
 
 const props = defineProps({
     cliente: {
@@ -42,9 +43,6 @@ const formulario = reactive({
     email: ''
 })
 
-const dominioSeleccionado = ref(null)
-const modoEdicionDominio = ref(false)
-
 watch(
     () => props.cliente,
     (cliente) => {
@@ -83,17 +81,6 @@ async function guardar() {
     emit('submit', { ...formulario })
 }
 
-function abrirNuevoDominio() {
-    dominioSeleccionado.value = null
-    modoEdicionDominio.value = false
-    dialogDominio.value = true
-}
-
-function abrirEdicionDominio(dominio) {
-    dominioSeleccionado.value = { ...dominio }
-    modoEdicionDominio.value = true
-    dialogDominio.value = true
-}
 </script>
 
 <template>
@@ -183,9 +170,14 @@ function abrirEdicionDominio(dominio) {
                                 </td>
 
                                 <td class="text-end">
-                                    <v-chip size="x-small" color="success" variant="tonal">
-                                        Guardado
-                                    </v-chip>
+                                    <div class="d-flex align-center justify-end ga-2">
+                                        <v-chip size="x-small" color="success" variant="tonal">
+                                            Guardado
+                                        </v-chip>
+
+                                        <v-btn icon="mdi-pencil-outline" size="small" variant="text" color="primary"
+                                            title="Editar dominio" @click="emit('edit-domain', dominio)" />
+                                    </div>
                                 </td>
                             </tr>
 
@@ -240,7 +232,7 @@ function abrirEdicionDominio(dominio) {
                 </v-card-text>
             </v-card>
 
-            <<!-- Acciones -->
+            <!-- Acciones -->
                 <div v-if="!modoEdicion || hayCambios" class="d-flex justify-end ga-3 mt-6">
                     <v-btn variant="outlined" @click="emit('cancel')">
                         Cancelar

@@ -4,10 +4,11 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ClienteForm from '@/components/clientes/ClienteForm.vue'
-import DominioFormDialog from '@/components/dominios/dominioFormDialog.vue'
 
 import clienteService from '@/services/clienteService'
 import dominioService from '@/services/dominioService'
+
+import DominioFormDialog from '@/components/dominios/DominioFormDialog.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -219,6 +220,7 @@ function abrirNuevoDominio() {
 }
 
 function abrirEdicionDominio(dominio) {
+    console.log('Editando dominio:', dominio)
     dominioSeleccionado.value = { ...dominio }
     modoEdicionDominio.value = true
     dialogDominio.value = true
