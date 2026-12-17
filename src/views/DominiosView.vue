@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import dominioService from '@/services/dominioService'
 import DataTable from '@/components/DataTable.vue'
 import StatusChip from '@/components/StatusChip.vue'
@@ -7,6 +8,7 @@ import StatusChip from '@/components/StatusChip.vue'
 const dominios = ref([])
 const cargando = ref(false)
 const error = ref(null)
+const router = useRouter()
 
 const headers = [
   { title: 'Dominio', key: 'nombreDominio' },
@@ -33,12 +35,18 @@ async function cargarDominios() {
   }
 }
 
+// TODO AÑADIR VISTA DEL LOG
 function verDominio(item) {
   console.log('Dominio seleccionado:', item.id)
 }
 
 function editarDominio(item) {
-  console.log('Editar dominio:', item.id)
+  router.push({
+    name: 'DominioEditar',
+    params: {
+      id: item.id
+    }
+  })
 }
 
 onMounted(cargarDominios)
@@ -54,9 +62,15 @@ onMounted(cargarDominios)
         </p>
       </div>
 
-      <v-btn color="primary" prepend-icon="mdi-refresh" @click="cargarDominios">
-        Actualizar
-      </v-btn>
+      <div class="d-flex align-center ga-2">
+
+        <v-btn color="primary" prepend-icon="mdi-plus" :to="{ name: 'DominioNuevo' }">
+          Nuevo dominio
+        </v-btn>
+
+        <v-btn icon="mdi-refresh" variant="outlined" :loading="cargando" @click="cargarDominios" />
+
+      </div>
     </div>
 
     <v-alert v-if="error" type="error" class="mb-4">
@@ -78,9 +92,10 @@ onMounted(cargarDominios)
 
         <template #item.acciones="{ item }">
           <div class="d-flex justify-end">
-            <v-btn icon="mdi-eye" variant="text" color="primary" size="small" @click="verDominio(item)" />
+            <v-btn icon="mdi-note-text-outline" variant="text" color="primary" size="small" />
 
-            <v-btn icon="mdi-pencil" variant="text" color="primary" size="small" @click="editarDominio(item)" />
+            <v-btn icon="mdi-pencil" variant="text" color="primary" size="small" title="Editar dominio"
+              @click="editarDominio(item)" />
           </div>
         </template>
       </DataTable>
