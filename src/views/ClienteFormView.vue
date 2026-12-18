@@ -1,7 +1,7 @@
 <!-- Componente que coordina la creación y la edición de los dominios y clientes -->
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 
 import ClienteForm from '@/components/clientes/ClienteForm.vue'
 
@@ -10,7 +10,6 @@ import dominioService from '@/services/dominioService'
 
 import DominioFormDialog from '@/components/dominios/DominioFormDialog.vue'
 
-const route = useRoute()
 const router = useRouter()
 
 const cliente = ref({

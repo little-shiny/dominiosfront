@@ -32,10 +32,6 @@ async function cargarClientes() {
   }
 }
 
-function verCliente(item) {
-  console.log('Cliente seleccionado:', item.id)
-}
-
 onMounted(cargarClientes)
 </script>
 
@@ -67,9 +63,8 @@ onMounted(cargarClientes)
 
       <DataTable :headers="headers" :items="clientes" :loading="cargando" search-placeholder="Buscar clientes..."
         no-data-text="No hay clientes disponibles">
-        <template #item.acciones="{ item }">
+        <template #[`item.acciones`]="{ item }">
           <div class="d-flex justify-end">
-            <v-btn icon="mdi-eye" variant="text" color="primary" size="small" @click="verCliente(item)" />
             <v-btn icon="mdi-pencil" variant="text" color="primary" size="small" :to="{
               name: 'ClienteEditar',
               params: { id: item.id }

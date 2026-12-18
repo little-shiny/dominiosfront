@@ -1,4 +1,3 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { useAuthStore } from '@/stores/authStore'
@@ -12,6 +11,7 @@ import DominiosView from '@/views/DominiosView.vue'
 import ClienteFormView from '@/views/ClienteFormView.vue'
 import DominioFormView from '@/views/DominioFormView.vue'
 import DominioDetalleView from '@/views/DominioDetalleView.vue'
+import FacturacionesView from '@/views/FacturacionesView.vue'
 
 const routes = [
   {
@@ -20,25 +20,25 @@ const routes = [
     component: LoginView,
     meta: {
       requiresAuth: false,
-      requiresGuest: true
-    }
+      requiresGuest: true,
+    },
   },
 
   {
     path: '/',
     component: AppLayout,
     meta: {
-      requiresAuth: true
+      requiresAuth: true,
     },
     children: [
       {
         path: '',
-        redirect: '/dashboard'
+        redirect: '/dashboard',
       },
       {
         path: 'dashboard',
         name: 'Dashboard',
-        component: DashboardView
+        component: DashboardView,
       },
       {
         path: 'clientes',
@@ -48,50 +48,54 @@ const routes = [
       {
         path: 'clientes/nuevo',
         name: 'ClienteNuevo',
-        component: ClienteFormView
+        component: ClienteFormView,
       },
       {
         path: 'clientes/:id/editar',
         name: 'ClienteEditar',
         component: ClienteFormView,
-        props: true
+        props: true,
       },
       {
         path: 'dominios',
         name: 'Dominios',
-        component: DominiosView
+        component: DominiosView,
       },
       {
         path: 'dominios/nuevo',
         name: 'DominioNuevo',
-        component: DominioFormView
+        component: DominioFormView,
       },
       {
         path: 'dominios/:id',
         name: 'DominioDetalle',
         component: DominioDetalleView,
-        props: true
+        props: true,
       },
       {
         path: 'dominios/:id/editar',
         name: 'DominioEditar',
         component: DominioFormView,
-        props: true
-      }
-    ]
+        props: true,
+      },
+      {
+        path: 'facturaciones',
+        name: 'Facturaciones',
+        component: FacturacionesView,
+      },
+    ],
   },
 
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/dashboard'
-  }
-
-];
+    redirect: '/dashboard',
+  },
+]
 
 const router = createRouter({
   history: createWebHistory(),
-  routes
-});
+  routes,
+})
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
@@ -109,5 +113,4 @@ router.beforeEach(async (to) => {
   }
 })
 
-
-export default router;
+export default router

@@ -5,9 +5,9 @@ import logoPeque from '@/assets/images/iconsolunet.png'
 import {
   LayoutDashboard,
   Users,
-  Globe
+  Globe,
+  Receipt
 } from 'lucide-vue-next'
-
 
 
 defineProps({
@@ -20,7 +20,8 @@ defineProps({
 const menuItems = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Clientes', path: '/clientes', icon: Users },
-  { name: 'Dominios', path: '/dominios', icon: Globe }
+  { name: 'Dominios', path: '/dominios', icon: Globe },
+  { name: 'Facturaciones', path: '/facturaciones', icon: Receipt }
 ]
 </script>
 
