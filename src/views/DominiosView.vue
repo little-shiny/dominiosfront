@@ -8,6 +8,18 @@ import StatusChip from '@/components/StatusChip.vue'
 const dominios = ref([])
 const cargando = ref(false)
 const error = ref(null)
+const dialogRenovacion = ref(false)
+const dominioSeleccionado = ref(null)
+const guardandoRenovacion = ref(false)
+const dialogAdvertenciaRechazo = ref(false)
+const confirmarRechazo = ref(false)
+
+const renovacion = ref({
+  fechaRenovacion: '',
+  nuevaFechaExpiracion: '',
+  nota: ''
+})
+
 const router = useRouter()
 
 const headers = [
@@ -51,6 +63,96 @@ function editarDominio(item) {
       id: item.id
     }
   })
+}
+
+function abrirDialogoRenovacion(item) {
+  dominioSeleccionado.value = item
+  confirmarRechazo.value = false
+
+  if (item.estadoRenovacion === 'RECHAZADO') {
+    dialogAdvertenciaRechazo.value = true
+    return
+  }
+
+  prepararFormularioRenovacion()
+}
+function prepararFormularioRenovacion() {
+  const fechaHoy = new Date()
+
+  const fechaRenovacion = [
+    fechaHoy.getFullYear(),
+    String(fechaHoy.getMonth() + 1).padStart(2, '0'),
+    String(fechaHoy.getDate()).padStart(2, '0')
+  ].join('-')
+
+  const fechaExpiracion = new Date(fechaHoy)
+  fechaExpiracion.setFullYear(fechaExpiracion.getFullYear() + 1)
+
+  const nuevaFechaExpiracion = [
+    fechaExpiracion.getFullYear(),
+    String(fechaExpiracion.getMonth() + 1).padStart(2, '0'),
+    String(fechaExpiracion.getDate()).padStart(2, '0')
+  ].join('-')
+
+  renovacion.value = {
+    fechaRenovacion,
+    nuevaFechaExpiracion,
+    nota: ''
+  }
+
+  dialogAdvertenciaRechazo.value = false
+  dialogRenovacion.value = true
+}
+
+function cerrarDialogoRenovacion() {
+  if (guardandoRenovacion.value) return
+
+  dialogRenovacion.value = false
+  dominioSeleccionado.value = null
+}
+
+async function guardarRenovacion() {
+  if (
+    !renovacion.value.fechaRenovacion ||
+    !renovacion.value.nuevaFechaExpiracion
+  ) {
+    return
+  }
+
+  if (
+    renovacion.value.nuevaFechaExpiracion <
+    renovacion.value.fechaRenovacion
+  ) {
+    error.value = 'La nueva fecha de expiración no puede ser anterior a la fecha de renovación.'
+    return
+  }
+
+  guardandoRenovacion.value = true
+  error.value = null
+
+  try {
+    await dominioService.renovar(
+      dominioSeleccionado.value.id,
+      {
+        ...renovacion.value,
+        confirmarRenovacionRechazada: confirmarRechazo.value
+      }
+    )
+
+    dialogRenovacion.value = false
+    dominioSeleccionado.value = null
+
+    await cargarDominios()
+
+  } catch (err) {
+    console.error('Error al registrar la renovación:', err)
+
+    error.value = err.response?.data?.message
+      || 'No se ha podido registrar la renovación.'
+
+  } finally {
+    guardandoRenovacion.value = false
+  }
 }
 
 onMounted(cargarDominios)
@@ -101,9 +203,112 @@ onMounted(cargarDominios)
 
             <v-btn icon="mdi-pencil" variant="text" color="primary" size="small" title="Editar dominio"
               @click="editarDominio(item)" />
+
+            <v-btn icon="mdi-autorenew" variant="text" color="success" size="small" title="Registrar renovación"
+              :disabled="item.estadoRenovacion === 'RENOVADO'" @click="abrirDialogoRenovacion(item)" />
           </div>
         </template>
       </DataTable>
+      <v-dialog v-model="dialogRenovacion" max-width="550" persistent>
+        <v-card rounded="lg">
+
+          <v-card-title class="pa-5">
+            <div class="d-flex align-center ga-3">
+              <v-icon color="success">mdi-autorenew</v-icon>
+              Registrar renovación
+            </div>
+          </v-card-title>
+
+          <v-divider />
+
+          <v-card-text class="pa-5">
+
+            <div class="mb-5">
+              <div class="text-subtitle-1 font-weight-bold">
+                {{ dominioSeleccionado?.nombreDominio }}
+              </div>
+
+              <div class="text-medium-emphasis text-body-2">
+                {{ dominioSeleccionado?.clienteNombre }}
+              </div>
+            </div>
+
+            <v-form @submit.prevent="guardarRenovacion">
+
+              <v-text-field v-model="renovacion.fechaRenovacion" label="Fecha de renovación" type="date"
+                variant="outlined" required />
+
+              <v-text-field v-model="renovacion.nuevaFechaExpiracion" label="Nueva fecha de expiración" type="date"
+                variant="outlined" required />
+
+              <v-textarea v-model="renovacion.nota" label="Observaciones" variant="outlined" rows="3" auto-grow />
+
+              <v-alert type="info" variant="tonal" density="compact" class="mb-4">
+                Al confirmar, el dominio quedará marcado como renovado
+                y se guardará el cambio en su historial.
+              </v-alert>
+
+              <div class="d-flex justify-end ga-3">
+
+                <v-btn variant="outlined" :disabled="guardandoRenovacion" @click="cerrarDialogoRenovacion">
+                  Cancelar
+                </v-btn>
+
+                <v-btn color="success" prepend-icon="mdi-check" type="submit" :loading="guardandoRenovacion">
+                  Confirmar renovación
+                </v-btn>
+              </div>
+            </v-form>
+          </v-card-text>
+        </v-card>
+      </v-dialog>
+      <v-dialog v-model="dialogAdvertenciaRechazo" max-width="500">
+        <v-card rounded="lg">
+
+          <v-card-title class="pa-5">
+            <div class="d-flex align-center ga-3">
+              <v-icon color="warning" size="28">
+                mdi-alert
+              </v-icon>
+              Renovación rechazada por el cliente
+            </div>
+          </v-card-title>
+
+          <v-divider />
+
+          <v-card-text class="pa-5">
+
+            <p class="mb-3">
+              El cliente ha rechazado previamente la renovación de:
+            </p>
+
+            <div class="font-weight-bold text-body-1 mb-4">
+              {{ dominioSeleccionado?.nombreDominio }}
+            </div>
+
+            <v-alert type="warning" variant="tonal">
+              ¿Confirmas que quieres continuar con la renovación
+              a pesar del rechazo del cliente?
+            </v-alert>
+
+          </v-card-text>
+
+          <v-card-actions class="pa-5 pt-0">
+
+            <v-spacer />
+
+            <v-btn variant="outlined" @click="dialogAdvertenciaRechazo = false">
+              Cancelar
+            </v-btn>
+
+            <v-btn color="warning" @click="continuarRenovacionRechazada">
+              Continuar renovación
+            </v-btn>
+
+          </v-card-actions>
+
+        </v-card>
+      </v-dialog>
     </v-card>
   </div>
 </template>
