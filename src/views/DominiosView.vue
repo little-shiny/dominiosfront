@@ -35,9 +35,13 @@ async function cargarDominios() {
   }
 }
 
-// TODO AÑADIR VISTA DEL LOG
 function verDominio(item) {
-  console.log('Dominio seleccionado:', item.id)
+  router.push({
+    name: 'DominioDetalle',
+    params: {
+      id: item.id
+    }
+  })
 }
 
 function editarDominio(item) {
@@ -82,17 +86,18 @@ onMounted(cargarDominios)
 
       <DataTable :headers="headers" :items="dominios" :loading="cargando" search-placeholder="Buscar dominios..."
         no-data-text="No hay dominios disponibles">
-        <template #item.estado="{ item }">
+        <template #[`item.estado`]="{ item }">
           <StatusChip :status="item.estado" />
         </template>
 
-        <template #item.estadoRenovacion="{ item }">
+        <template #[`item.estadoRenovacion`]="{ item }">
           <StatusChip :status="item.estadoRenovacion" />
         </template>
 
-        <template #item.acciones="{ item }">
+        <template #[`item.acciones`]="{ item }">
           <div class="d-flex justify-end">
-            <v-btn icon="mdi-note-text-outline" variant="text" color="primary" size="small" />
+            <v-btn icon="mdi-note-text-outline" variant="text" color="primary" size="small" title="Ver detalle"
+              @click="verDominio(item)" />
 
             <v-btn icon="mdi-pencil" variant="text" color="primary" size="small" title="Editar dominio"
               @click="editarDominio(item)" />

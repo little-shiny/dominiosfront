@@ -11,6 +11,7 @@ import ClientesView from '@/views/ClientesView.vue'
 import DominiosView from '@/views/DominiosView.vue'
 import ClienteFormView from '@/views/ClienteFormView.vue'
 import DominioFormView from '@/views/DominioFormView.vue'
+import DominioDetalleView from '@/views/DominioDetalleView.vue'
 
 const routes = [
   {
@@ -64,6 +65,12 @@ const routes = [
         path: 'dominios/nuevo',
         name: 'DominioNuevo',
         component: DominioFormView
+      },
+      {
+        path: 'dominios/:id',
+        name: 'DominioDetalle',
+        component: DominioDetalleView,
+        props: true
       },
       {
         path: 'dominios/:id/editar',

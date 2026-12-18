@@ -85,7 +85,7 @@ watch(() => props.itemsPerPage, (nuevoValor) => {
             </template>
 
             <!-- Acciones -->
-            <template #item.acciones="slotProps">
+            <template #[`item.acciones`]="slotProps">
                 <slot name="item.acciones" v-bind="{
                     ...slotProps,
                     item: slotProps.item?.raw ?? slotProps.item
