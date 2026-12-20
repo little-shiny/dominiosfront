@@ -41,7 +41,18 @@ const estados = {
   RECHAZADO: {
     texto: 'Rechazado',
     color: 'error'
-  }
+  },
+
+  //Estados facturación
+  PENDIENTE_FACTURAR: {
+    texto: 'Pendiente de facturar',
+    color: 'error'
+  },
+  FACTURADO: {
+    texto: 'Facturado',
+    color: 'success'
+  },
+
 }
 
 const estadoActual = computed(() => {

@@ -32,13 +32,12 @@ const renovacion = ref({
 const router = useRouter()
 
 const headers = [
+  { title: 'Fecha de expiración', key: 'fechaExpiracion' },
   { title: 'Dominio', key: 'nombreDominio' },
   { title: 'Cliente', key: 'clienteNombre' },
-  { title: 'Email', key: 'clienteEmail' },
-  { title: 'Fecha de expiración', key: 'fechaExpiracion' },
   { title: 'Estado', key: 'estado' },
   { title: 'Renovación', key: 'estadoRenovacion' },
-  { title: 'Registrador', key: 'registrador' },
+  { title: 'Facturado', key: 'estadoFacturacion'}, // TODO 
   { title: 'Acciones', key: 'acciones', sortable: false, align: 'end' }
 ]
 
@@ -260,6 +259,10 @@ onMounted(cargarDominios)
 
         <template #[`item.estadoRenovacion`]="{ item }">
           <StatusChip :status="item.estadoRenovacion" />
+        </template>
+
+        <template #[`item.estadoFacturacion`]="{ item }">
+          <StatusChip :status="item.estadoFacturacion" />
         </template>
 
         <template #[`item.acciones`]="{ item }">
