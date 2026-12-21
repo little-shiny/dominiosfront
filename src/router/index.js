@@ -12,6 +12,8 @@ import ClienteFormView from '@/views/ClienteFormView.vue'
 import DominioFormView from '@/views/DominioFormView.vue'
 import DominioDetalleView from '@/views/DominioDetalleView.vue'
 import FacturacionesView from '@/views/FacturacionesView.vue'
+import RenovacionesView from '@/views/RenovacionesView.vue'
+import RespuestaRenovacionView from '@/views/RespuestaRenovacionView.vue'
 
 const routes = [
   {
