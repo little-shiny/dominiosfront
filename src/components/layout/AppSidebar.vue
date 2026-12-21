@@ -21,7 +21,7 @@ const menuItems = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Clientes', path: '/clientes', icon: Users },
   { name: 'Dominios', path: '/dominios', icon: Globe },
-  { name: 'Facturaciones', path: '/facturaciones', icon: Receipt }
+  { name: 'Facturaciones', path: '/facturaciones', icon: Receipt },\n  { name: 'Renovaciones', path: '/renovaciones', icon: Mail }
 ]
 </script>
 
