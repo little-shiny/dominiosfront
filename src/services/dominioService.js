@@ -36,6 +36,10 @@ const dominioService = {
     const response = await api.put(`/api/dominios/${id}`, dominio)
     return response.data
   },
+
+  async actualizarEstado(id, datos) {
+    await api.patch(`/api/dominios/${id}/estado`, datos)
+  },
 }
 
 export default dominioService

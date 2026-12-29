@@ -16,6 +16,23 @@ const confirmarRechazo = ref(false)
 const dialogFacturacion = ref(false)
 const dominioFacturacion = ref(null)
 const guardandoFacturacion = ref(false)
+const estadosEditando = ref(new Set())
+const opcionesEstado = [
+  { title: 'Activo', value: 'ACTIVO' },
+  { title: 'Aviso enviado', value: 'AVISO_ENVIADO' },
+  { title: 'Expirado sin respuesta', value: 'EXPIRADO_SIN_RESPUESTA' },
+  { title: 'Baja', value: 'BAJA' }
+]
+const opcionesRenovacion = [
+  { title: 'Sin renovación', value: 'SIN_RENOVACION' },
+  { title: 'Pendiente', value: 'PENDIENTE_RENOVACION' },
+  { title: 'Renovado', value: 'RENOVADO' },
+  { title: 'Rechazado', value: 'RECHAZADO' }
+]
+const opcionesFacturacion = [
+  { title: 'Pendiente de facturar', value: 'PENDIENTE_FACTURAR' },
+  { title: 'Facturado', value: 'FACTURADO' }
+]
 
 const facturacion = ref({
   fechaFactura: '',
@@ -52,6 +69,25 @@ async function cargarDominios() {
     error.value = 'No se han podido cargar los dominios.'
   } finally {
     cargando.value = false
+  }
+}
+
+async function actualizarEstado(item, campo, valor) {
+  const clave = `${item.id}-${campo}`
+  if (estadosEditando.value.has(clave) || item[campo] === valor) return
+  estadosEditando.value = new Set(estadosEditando.value).add(clave)
+  const anterior = item[campo]
+  item[campo] = valor
+  error.value = null
+  try {
+    await dominioService.actualizarEstado(item.id, { [campo]: valor })
+  } catch (err) {
+    item[campo] = anterior
+    error.value = err.response?.data?.message || 'No se ha podido actualizar el estado.'
+  } finally {
+    const pendientes = new Set(estadosEditando.value)
+    pendientes.delete(clave)
+    estadosEditando.value = pendientes
   }
 }
 
@@ -254,15 +290,25 @@ onMounted(cargarDominios)
       <DataTable :headers="headers" :items="dominios" :loading="cargando" search-placeholder="Buscar dominios..."
         no-data-text="No hay dominios disponibles">
         <template #[`item.estado`]="{ item }">
-          <StatusChip :status="item.estado" />
+          <v-menu>
+            <template #activator="{ props }"><v-btn v-bind="props" variant="text" class="status-cell" :loading="estadosEditando.has(`${item.id}-estado`)" aria-label="Cambiar estado"><StatusChip :status="item.estado" /></v-btn></template>
+            <v-list density="compact"><v-list-item v-for="opcion in opcionesEstado" :key="opcion.value" :title="opcion.title" :active="item.estado === opcion.value" @click="actualizarEstado(item, 'estado', opcion.value)" /></v-list>
+          </v-menu>
         </template>
 
         <template #[`item.estadoRenovacion`]="{ item }">
-          <StatusChip :status="item.estadoRenovacion" />
+          <v-menu>
+            <template #activator="{ props }"><v-btn v-bind="props" variant="text" class="status-cell" :loading="estadosEditando.has(`${item.id}-estadoRenovacion`)" aria-label="Cambiar estado de renovación"><StatusChip :status="item.estadoRenovacion" /></v-btn></template>
+            <v-list density="compact"><v-list-item v-for="opcion in opcionesRenovacion" :key="opcion.value" :title="opcion.title" :active="item.estadoRenovacion === opcion.value" @click="actualizarEstado(item, 'estadoRenovacion', opcion.value)" /></v-list>
+          </v-menu>
         </template>
 
         <template #[`item.estadoFacturacion`]="{ item }">
-          <StatusChip :status="item.estadoFacturacion" />
+          <v-menu v-if="item.estadoFacturacion">
+            <template #activator="{ props }"><v-btn v-bind="props" variant="text" class="status-cell" :loading="estadosEditando.has(`${item.id}-estadoFacturacion`)" aria-label="Cambiar estado de facturación"><StatusChip :status="item.estadoFacturacion" /></v-btn></template>
+            <v-list density="compact"><v-list-item v-for="opcion in opcionesFacturacion" :key="opcion.value" :title="opcion.title" :active="item.estadoFacturacion === opcion.value" @click="actualizarEstado(item, 'estadoFacturacion', opcion.value)" /></v-list>
+          </v-menu>
+          <StatusChip v-else :status="item.estadoFacturacion" />
         </template>
 
         <template #[`item.acciones`]="{ item }">
@@ -438,3 +484,7 @@ onMounted(cargarDominios)
     </v-card>
   </v-dialog>
 </template>
+
+<style scoped>
+.status-cell { min-width: 0; padding: 0 4px; height: auto; }
+</style>
