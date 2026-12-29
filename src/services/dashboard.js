@@ -1,9 +1,10 @@
-export async function obtenerDashboard() {
-  const respuesta = await fetch('/api/dashboard')
+import api from './api'
 
-  if (!respuesta.ok) {
-    throw new Error(`La API respondió con el estado ${respuesta.status}`)
+const dashboardService = {
+  async obtenerDashboard() {
+    const response = await api.get('/api/dashboard')
+    return response.data
   }
-
-  return respuesta.json()
 }
+
+export default dashboardService
